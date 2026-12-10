@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { renderFeed, renderSitemap, escape } from './publishing.mjs';
 
 const dist = path.resolve('dist');
-const server = fs.mkdtempSync(path.resolve('node_modules/.musing-ssr-'));
+const server = fs.mkdtempSync(path.resolve('node_modules/.ratures-ssr-'));
 
 function renderHead(tags) {
   return tags.map(([tag, attributes, text]) => {

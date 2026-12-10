@@ -1,4 +1,4 @@
-# Musing
+# Ratures
 
 A personal site for essays and short notes. React Router handles navigation, Vite builds the site, and each published page has its own HTML and sharing metadata.
 

@@ -1,10 +1,10 @@
 If you're reading this, welcome. You've stumbled into my little corner of the internet — a place I've carved out to think in public.
 
-## Why Musing?
+## Why Ratures?
 
 I've always been someone who thinks better by writing things down. Not in a structured, polished way — more like thinking out loud and seeing where the thread goes. That's essentially what this site is: a place for musings.
 
-The name felt right. A musing is just a thought given room to breathe — personal, unfiltered, honest. Not meant to be perfect. Just meant to capture something before it slips away. That's the energy I want here.
+Ratures is French for the words you cross out on a page. I like leaving a little of that in the writing. Sometimes it takes a second pass to figure out what I meant the first time.
 
 ## What to expect
 

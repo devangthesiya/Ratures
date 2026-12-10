@@ -1,4 +1,4 @@
-# Musing — TODO
+# Ratures — TODO
 
 ## Project Setup
 - [x] Scaffold folder structure
