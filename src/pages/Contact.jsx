@@ -1,7 +1,5 @@
-import useMeta from '../hooks/useMeta';
 
 export default function Contact() {
-  useMeta({ title: 'Contact', description: 'Get in touch — social links and email.' });
 
   return (
     <>

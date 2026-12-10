@@ -18,11 +18,11 @@ There's no schedule, no content calendar, no editorial strategy. I write when so
 
 ## How this site works
 
-This is about as minimal as a website gets. Plain HTML, CSS, and a sprinkle of JavaScript. No frameworks, no build tools, no dependencies to break. Every post is just an HTML file sitting in a folder organized by date.
+I write each post in Markdown. React and Vite turn those files into static pages when I publish.
 
 > The best technology is the kind that gets out of your way.
 
-There's no tracking, no analytics, no cookies. I have no idea how many people read this, and I kind of like it that way. It keeps the writing honest — I'm not optimizing for clicks or engagement, just for clarity.
+I use Google Analytics and Vercel Analytics to see how people find and read these posts. You can find the details on the [about page](/about).
 
 ## A small ask
 

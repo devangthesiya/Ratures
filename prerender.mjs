@@ -1,33 +1,38 @@
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import fs from 'node:fs';
+import path from 'node:path';
+import { build } from 'vite';
+import { pathToFileURL } from 'node:url';
+import { renderFeed, renderSitemap, escape } from './publishing.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const dist = path.resolve(__dirname, 'dist');
+const dist = path.resolve('dist');
+const server = fs.mkdtempSync(path.resolve('node_modules/.musing-ssr-'));
 
-const template = fs.readFileSync(path.resolve(dist, 'index.html'), 'utf-8');
-
-const { render, getRoutes } = await import('./dist/server/entry-server.js');
-const routes = getRoutes();
-
-console.log('Prerendering', routes.length, 'routes...');
-
-for (const route of routes) {
-  const html = render(route);
-  const finalHtml = template.replace(
-    '<div id="root"></div>',
-    '<div id="root">' + html + '</div>'
-  );
-
-  const filePath = route === '/'
-    ? path.resolve(dist, 'index.html')
-    : path.resolve(dist, route.slice(1), 'index.html');
-
-  const dir = path.dirname(filePath);
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(filePath, finalHtml);
-
-  console.log('  ✓', route);
+function renderHead(tags) {
+  return tags.map(([tag, attributes, text]) => {
+    const attrs = Object.entries(attributes).map(([k, v]) => ' ' + k + '="' + escape(v) + '"').join('');
+    const start = '<' + tag + ' data-page-meta' + attrs + '>';
+    if (tag === 'script') return start + text + '</script>';
+    if (tag === 'title') return start + escape(text) + '</title>';
+    return start;
+  }).join('\n  ');
 }
 
-console.log('Done! All routes prerendered.');
+try {
+  fs.writeFileSync(path.join(server, 'package.json'), '{"type":"module"}');
+  await build({ publicDir: false, build: { ssr: 'src/entry-server.jsx', outDir: server, emptyOutDir: false } });
+  const { render, getRoutes, metadata, SITE_URL, POSTS } = await import(pathToFileURL(path.join(server, 'entry-server.js')));
+  const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+  const routes = getRoutes();
+  for (const route of [...routes, '/404']) {
+    const html = template.replace('<!--page-head-->', () => renderHead(metadata(route)))
+      .replace('<div id="root"></div>', () => (route === '/404' ? '<div id="root" data-not-found>' : '<div id="root">') + render(route) + '</div>');
+    const file = path.join(dist, route === '/' ? 'index.html' : route.slice(1) + '.html');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, html);
+  }
+  fs.writeFileSync(path.join(dist, 'rss.xml'), renderFeed(SITE_URL, POSTS));
+  fs.writeFileSync(path.join(dist, 'sitemap.xml'), renderSitemap(SITE_URL, routes));
+  console.log('Generated', routes.length, 'pages, 404.html, RSS, and sitemap.');
+} finally {
+  fs.rmSync(server, { recursive: true, force: true });
+}

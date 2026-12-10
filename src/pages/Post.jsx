@@ -1,88 +1,16 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { useParams, Navigate, Link } from 'react-router-dom';
+import { useState, useEffect, useRef } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import NotFound from './NotFound';
 import ReactGA from 'react-ga4';
 import Markdown from 'react-markdown';
 
 import { POSTS } from '../data/posts';
-import useMeta from '../hooks/useMeta';
 
-function useScrollDepth(post) {
-  const bodyRef = useRef(null);
-  const firedRef = useRef(new Set());
-
+function useReadingProgress(bodyRef, barRef, post) {
   useEffect(() => {
-    const el = bodyRef.current;
-    if (!el) return;
-    firedRef.current = new Set();
-
-    const thresholds = [0.25, 0.5, 0.75, 1.0];
-
-    function handleScroll() {
-      const rect = el.getBoundingClientRect();
-      const elTop = window.scrollY + rect.top;
-      const elHeight = rect.height;
-      const scrollPos = window.scrollY + window.innerHeight;
-      const progress = Math.min((scrollPos - elTop) / elHeight, 1);
-
-      for (const t of thresholds) {
-        if (progress >= t && !firedRef.current.has(t)) {
-          firedRef.current.add(t);
-          ReactGA.event('scroll_depth', {
-            depth: `${Math.round(t * 100)}%`,
-            post_title: post.title,
-            post_slug: post.slug,
-          });
-        }
-      }
-    }
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [post]);
-
-  return bodyRef;
-}
-
-function useReadingTime(post) {
-  const secondsRef = useRef(0);
-  const activeRef = useRef(true);
-
-  const sendTime = useCallback(() => {
-    if (secondsRef.current > 0) {
-      ReactGA.event('post_read_time', {
-        seconds: secondsRef.current,
-        post_title: post.title,
-        post_slug: post.slug,
-      });
-    }
-  }, [post]);
-
-  useEffect(() => {
-    secondsRef.current = 0;
-    activeRef.current = true;
-
-    const interval = setInterval(() => {
-      if (activeRef.current) secondsRef.current += 1;
-    }, 1000);
-
-    function handleVisibility() {
-      activeRef.current = document.visibilityState === 'visible';
-    }
-
-    document.addEventListener('visibilitychange', handleVisibility);
-
-    return () => {
-      clearInterval(interval);
-      document.removeEventListener('visibilitychange', handleVisibility);
-      sendTime();
-    };
-  }, [post, sendTime]);
-}
-
-function useReadingProgress(bodyRef, barRef) {
-  useEffect(() => {
+    if (!post) return;
     let rafId = null;
+    const milestones = new Set([25, 50, 75, 100]);
 
     function update() {
       const el = bodyRef.current;
@@ -93,6 +21,14 @@ function useReadingProgress(bodyRef, barRef) {
       const elHeight = rect.height;
       const scrolled = window.scrollY + window.innerHeight - elTop;
       const progress = Math.min(Math.max(scrolled / elHeight, 0), 1);
+      if (document.visibilityState === 'visible') {
+        for (const depth of milestones) {
+          if (progress * 100 >= depth) {
+            milestones.delete(depth);
+            ReactGA.event('scroll_depth', { depth: depth + '%', post_slug: post.slug, post_title: post.title });
+          }
+        }
+      }
       bar.style.transform = `scaleX(${progress})`;
     }
 
@@ -105,12 +41,50 @@ function useReadingProgress(bodyRef, barRef) {
     }
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    update();
+    // Measure after the layout has reset scroll for the new article.
+    handleScroll();
+    document.addEventListener('visibilitychange', handleScroll);
     return () => {
+      document.removeEventListener('visibilitychange', handleScroll);
       window.removeEventListener('scroll', handleScroll);
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [bodyRef, barRef]);
+  }, [bodyRef, barRef, post]);
+}
+
+function useReadingTime(post) {
+  useEffect(() => {
+    if (!post) return;
+    let start = null;
+    let remainder = 0;
+
+    function flush() {
+      if (start === null) return;
+      const elapsed = remainder + performance.now() - start;
+      start = null;
+      const seconds = Math.floor(elapsed / 1000);
+      remainder = elapsed % 1000;
+      if (seconds > 0) {
+        ReactGA.event('post_read_time', { seconds, post_title: post.title, post_slug: post.slug });
+      }
+    }
+
+    function syncVisibility() {
+      if (document.visibilityState === 'visible') start ??= performance.now();
+      else flush();
+    }
+
+    syncVisibility();
+    document.addEventListener('visibilitychange', syncVisibility);
+    window.addEventListener('pagehide', flush);
+    window.addEventListener('pageshow', syncVisibility);
+    return () => {
+      flush();
+      document.removeEventListener('visibilitychange', syncVisibility);
+      window.removeEventListener('pagehide', flush);
+      window.removeEventListener('pageshow', syncVisibility);
+    };
+  }, [post]);
 }
 
 function formatDate(dateStr) {
@@ -120,6 +94,7 @@ function formatDate(dateStr) {
 
 function ShareButtons({ post }) {
   const [copied, setCopied] = useState(false);
+  const [manualUrl, setManualUrl] = useState('');
 
   function trackShare(method) {
     ReactGA.event('share', {
@@ -132,13 +107,17 @@ function ShareButtons({ post }) {
     });
   }
 
-  function copyLink() {
-    const url = `${window.location.origin}/posts/${post.slug}`;
-    navigator.clipboard.writeText(url).then(() => {
-      setCopied(true);
+  async function copyLink() {
+    const url = new URL('/posts/' + post.slug, window.location.origin).href;
+    try {
+      await navigator.clipboard.writeText(url);
       trackShare('copy_link');
-      setTimeout(() => setCopied(false), 2000);
-    });
+      setCopied(true);
+      setManualUrl('');
+    } catch {
+      setCopied(false);
+      setManualUrl(url);
+    }
   }
 
   function shareOnX() {
@@ -157,6 +136,7 @@ function ShareButtons({ post }) {
       <button className="btn btn--outline" onClick={copyLink}>
         {copied ? 'Copied!' : 'Copy link'}
       </button>
+      {manualUrl && <label>Copy this link <input readOnly value={manualUrl} onFocus={e => e.target.select()} /></label>}
       <button className="btn btn--outline" onClick={shareOnX}>
         Share on X
       </button>
@@ -206,24 +186,12 @@ export default function Post() {
   const { slug } = useParams();
   const post = POSTS.find(p => p.slug === slug);
 
-  const bodyRef = useScrollDepth(post || { title: '', slug: '' });
-  useReadingTime(post || { title: '', slug: '' });
+  const bodyRef = useRef(null);
   const progressBarRef = useRef(null);
-  useReadingProgress(bodyRef, progressBarRef);
+  useReadingProgress(bodyRef, progressBarRef, post);
+  useReadingTime(post);
 
-  useMeta(post ? {
-    title: post.title,
-    description: post.description,
-    type: 'article',
-    article: {
-      title: post.title,
-      date: post.date,
-      readingTime: post.readingTime,
-      tags: post.tags,
-    },
-  } : {});
-
-  if (!post) return <Navigate to="/posts" replace />;
+  if (!post) return <NotFound />;
 
   return (
     <>
@@ -250,7 +218,7 @@ export default function Post() {
             <Markdown>{post.content}</Markdown>
           </div>
 
-          <ShareButtons post={post} />
+          <ShareButtons key={slug} post={post} />
 
           <RelatedPosts currentPost={post} />
         </div>

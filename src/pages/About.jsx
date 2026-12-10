@@ -1,8 +1,6 @@
 import { Link } from 'react-router-dom';
-import useMeta from '../hooks/useMeta';
 
 export default function About() {
-  useMeta({ title: 'About', description: 'About Devang Thesiya — who I am and why Musing exists.' });
 
   return (
     <>
@@ -21,7 +19,7 @@ export default function About() {
             </p>
 
             <p>
-              I built <strong>Musing</strong> because I wanted a space that's entirely mine — no algorithms, no feeds, no engagement metrics. Just a quiet place to think out loud and share what I find interesting.
+              I built <strong>Musing</strong> because I wanted a space that's entirely mine — no algorithm deciding which post you see next. Just a quiet place to think out loud and share what I find interesting.
             </p>
 
             <h2>What you'll find here</h2>
@@ -33,7 +31,7 @@ export default function About() {
             <h2>The philosophy</h2>
 
             <p>
-              This site is intentionally minimal. No tracking, no analytics, no cookies. Just words on a page. I think the best writing happens when you're not trying to optimize for anything other than clarity and honesty.
+              This site is intentionally minimal. I use Google Analytics and Vercel Analytics to see which pages people visit. Google Analytics can use cookies and records browser and device details, how far people scroll, how long articles stay visible, and when someone uses a share button. I think the best writing happens when you're not trying to optimize for anything other than clarity and honesty.
             </p>
 
             <p>

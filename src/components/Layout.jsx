@@ -1,6 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import ReactGA from 'react-ga4';
+import { Analytics } from '@vercel/analytics/react';
+import useMeta from '../hooks/useMeta';
 import Header from './Header';
 import Footer from './Footer';
 
@@ -18,7 +20,7 @@ function BackToTop() {
   return (
     <button
       className={`back-to-top${visible ? ' visible' : ''}`}
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      onClick={() => window.scrollTo({ top: 0 })}
       aria-label="Back to top"
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -31,12 +33,18 @@ function BackToTop() {
 export default function Layout() {
   const location = useLocation();
 
-  useEffect(() => {
-    ReactGA.send({ hitType: 'pageview', page: location.pathname });
-  }, [location]);
+  const lastPage = useRef(null);
+  const page = location.pathname + location.search;
+  useMeta(location.pathname);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (lastPage.current === page) return;
+    lastPage.current = page;
+    ReactGA.send({ hitType: 'pageview', page, title: document.title });
+  }, [page]);
+
+  useEffect(() => {
+    if (!location.hash) window.scrollTo({ top: 0, behavior: 'instant' });
   }, [location.pathname]);
 
   return (
@@ -47,6 +55,7 @@ export default function Layout() {
       </main>
       <Footer />
       <BackToTop />
+      <Analytics />
     </>
   );
 }

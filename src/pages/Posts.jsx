@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { POSTS } from '../data/posts';
-import useMeta from '../hooks/useMeta';
 
 function formatDate(dateStr) {
   const date = new Date(dateStr + 'T00:00:00');
@@ -29,17 +28,16 @@ function PostCard({ post }) {
 }
 
 export default function Posts() {
-  useMeta({ title: 'Posts', description: 'All posts — essays, short notes, and everything in between.' });
 
-  const sortedPosts = [...POSTS].sort((a, b) => new Date(b.date) - new Date(a.date));
-  const allTags = [...new Set(sortedPosts.flatMap(p => p.tags))].sort();
+
+  const allTags = [...new Set(POSTS.flatMap(p => p.tags))].sort();
   const [activeTag, setActiveTag] = useState('all');
   const [query, setQuery] = useState('');
 
-  const filtered = sortedPosts.filter(post => {
+  const q = query.trim().toLowerCase();
+  const filtered = POSTS.filter(post => {
     const matchesTag = activeTag === 'all' || post.tags.includes(activeTag);
-    if (!query.trim()) return matchesTag;
-    const q = query.toLowerCase();
+    if (!q) return matchesTag;
     const matchesQuery =
       post.title.toLowerCase().includes(q) ||
       post.description.toLowerCase().includes(q) ||
@@ -61,6 +59,7 @@ export default function Posts() {
           <input
             type="text"
             className="search-input"
+            aria-label="Search posts"
             placeholder="Search posts..."
             value={query}
             onChange={e => setQuery(e.target.value)}
@@ -69,6 +68,7 @@ export default function Posts() {
           <div className="tags-filter">
             <button
               className={`tag${activeTag === 'all' ? ' active' : ''}`}
+              aria-pressed={activeTag === 'all'}
               onClick={() => setActiveTag('all')}
             >
               All
@@ -77,6 +77,7 @@ export default function Posts() {
               <button
                 key={tag}
                 className={`tag${activeTag === tag ? ' active' : ''}`}
+                aria-pressed={activeTag === tag}
                 onClick={() => setActiveTag(tag)}
               >
                 {tag}

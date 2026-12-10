@@ -5,7 +5,7 @@ import ReactGA from 'react-ga4';
 import App from './App';
 import './main.css';
 
-ReactGA.initialize('G-QKMLV0NLZS');
+ReactGA.initialize('G-QKMLV0NLZS', { gtagOptions: { send_page_view: false } });
 
 function parseDeviceInfo() {
   const ua = navigator.userAgent;
@@ -45,9 +45,9 @@ function parseDeviceInfo() {
   }
 
   let browserFull = 'Unknown';
-  const edgeMatch = ua.match(/Edg\/(\d+[.\d]*)/);
-  const chromeMatch = ua.match(/Chrome\/(\d+[.\d]*)/);
-  const firefoxMatch = ua.match(/Firefox\/(\d+[.\d]*)/);
+  const edgeMatch = ua.match(/(?:Edg|EdgiOS|EdgA)\/(\d+[.\d]*)/);
+  const chromeMatch = ua.match(/(?:Chrome|CriOS)\/(\d+[.\d]*)/);
+  const firefoxMatch = ua.match(/(?:Firefox|FxiOS)\/(\d+[.\d]*)/);
   const safariMatch = ua.match(/Version\/(\d+[.\d]*).*Safari/);
   if (edgeMatch) {
     browserFull = 'Edge ' + edgeMatch[1].split('.')[0];
@@ -57,6 +57,8 @@ function parseDeviceInfo() {
     browserFull = 'Chrome ' + chromeMatch[1].split('.')[0];
   } else if (firefoxMatch) {
     browserFull = 'Firefox ' + firefoxMatch[1].split('.')[0];
+  } else if (safariMatch) {
+    browserFull = 'Safari ' + safariMatch[1].split('.')[0];
   }
 
   return { deviceModel, osFull, browserFull };
@@ -78,7 +80,7 @@ const appJsx = (
   </React.StrictMode>
 );
 
-if (rootEl.innerHTML.trim()) {
+if (rootEl.innerHTML.trim() && !rootEl.hasAttribute('data-not-found')) {
   ReactDOM.hydrateRoot(rootEl, appJsx);
 } else {
   ReactDOM.createRoot(rootEl).render(appJsx);

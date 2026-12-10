@@ -1,14 +1,29 @@
 import { useState, useEffect, useRef } from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link, useLocation } from 'react-router-dom';
 
 export default function Header() {
-  const [theme, setTheme] = useState(() => {
-    if (typeof document !== 'undefined') {
-      return document.documentElement.getAttribute('data-theme') || 'light';
-    }
-    return 'light';
-  });
+  const { key } = useLocation();
+  const dialog = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    dialog.current.close();
+  }, [key]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const mobile = window.matchMedia('(max-width: 768px)');
+    const closeOnResize = () => { if (!mobile.matches) dialog.current.close(); };
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    mobile.addEventListener('change', closeOnResize);
+    closeOnResize();
+    return () => {
+      mobile.removeEventListener('change', closeOnResize);
+      document.body.style.overflow = previous;
+    };
+  }, [menuOpen]);
+
   const [clock, setClock] = useState('');
   const intervalRef = useRef(null);
 
@@ -29,25 +44,17 @@ export default function Header() {
   }, []);
 
   function toggleTheme() {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    setTheme(next);
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('theme', next);
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch { /* Storage is optional. */ }
   }
 
-  function toggleMenu() {
-    setMenuOpen(prev => {
-      document.body.style.overflow = !prev ? 'hidden' : '';
-      return !prev;
-    });
+  function openMenu() {
+    dialog.current.showModal();
+    setMenuOpen(true);
   }
 
-  function closeMenu() {
-    setMenuOpen(false);
-    document.body.style.overflow = '';
-  }
-
-  const themeLabel = theme === 'dark' ? 'LIGHT' : 'DARK';
+  const themeLabel = <><span className="to-dark">Dark</span><span className="to-light">Light</span></>;
 
   const navLinks = [
     { to: '/', label: 'Home' },
@@ -89,7 +96,10 @@ export default function Header() {
             </button>
             <button
               className={`hamburger${menuOpen ? ' active' : ''}`}
-              onClick={toggleMenu}
+              onClick={openMenu}
+              aria-controls="mobile-navigation"
+              aria-expanded={menuOpen}
+              aria-haspopup="dialog"
               aria-label="Toggle navigation"
             >
               <span></span>
@@ -100,13 +110,16 @@ export default function Header() {
         </div>
       </header>
 
-      <nav className={`mobile-nav${menuOpen ? ' open' : ''}`}>
+      <dialog ref={dialog} id="mobile-navigation" aria-label="Navigation" className="mobile-nav" onClose={() => setMenuOpen(false)}>
+        <button type="button" className="close-menu" onClick={() => dialog.current.close()}>Close menu</button>
+        <nav>
         {navLinks.map(({ to, label }) => (
-          <NavLink key={to} to={to} end={to === '/'} onClick={closeMenu}>
+          <NavLink key={to} to={to} end={to === '/'} onClick={() => dialog.current.close()}>
             {label}
           </NavLink>
         ))}
-      </nav>
+        </nav>
+      </dialog>
     </>
   );
 }

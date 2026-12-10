@@ -2,6 +2,8 @@ import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom';
 import App from './App';
 import { POSTS } from './data/posts';
+import { pages, metadata, SITE_URL } from './data/metadata';
+export { POSTS, metadata, SITE_URL };
 
 export function render(url) {
   return renderToString(
@@ -12,7 +14,7 @@ export function render(url) {
 }
 
 export function getRoutes() {
-  const staticRoutes = ['/', '/posts', '/about', '/contact', '/bookmarks'];
+  const staticRoutes = Object.keys(pages);
   const postRoutes = POSTS.map(p => '/posts/' + p.slug);
   return [...staticRoutes, ...postRoutes];
 }
