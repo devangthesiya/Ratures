@@ -1,6 +1,6 @@
 import { POSTS } from './posts';
 
-export const SITE_URL = 'https://postin-it.vercel.app';
+export const SITE_URL = 'https://raturesdenuit.vercel.app';
 export const pages = {
   '/': ['Ratures', 'A personal space for essays, short notes, and everything in between.'],
   '/posts': ['Posts', 'All posts — essays, short notes, and everything in between.'],

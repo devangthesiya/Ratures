@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://postin-it.vercel.app/sitemap.xml
+Sitemap: https://raturesdenuit.vercel.app/sitemap.xml
