@@ -2,9 +2,9 @@ import { POSTS } from './posts';
 
 export const SITE_URL = 'https://postin-it.vercel.app';
 export const pages = {
-  '/': ['Musing', 'A personal space for essays, short notes, and everything in between.'],
+  '/': ['Ratures', 'A personal space for essays, short notes, and everything in between.'],
   '/posts': ['Posts', 'All posts — essays, short notes, and everything in between.'],
-  '/about': ['About', 'About Devang Thesiya — who I am and why Musing exists.'],
+  '/about': ['About', 'About Devang Thesiya — who I am and why Ratures exists.'],
   '/contact': ['Contact', 'Get in touch — social links and email.'],
   '/bookmarks': ['Bookmarks', 'Curated links and resources worth sharing.'],
 };
@@ -14,15 +14,15 @@ export function metadata(pathname) {
   const post = POSTS.find(p => path === '/posts/' + p.slug);
   const page = Object.hasOwn(pages, path) && pages[path];
   const [title, description] = post ? [post.title, post.description]
-    : page || ['Page not found', 'Browse the Musing archive to find a post.'];
+    : page || ['Page not found', 'Browse the Ratures archive to find a post.'];
   const url = SITE_URL + path;
-  const image = SITE_URL + '/assets/og-image.png';
+  const image = SITE_URL + '/assets/ratures-social.png';
   const tags = [
-    ['title', {}, path === '/' ? title : title + ' — Musing'],
+    ['title', {}, path === '/' ? title : title + ' — Ratures'],
     ['meta', { name: 'description', content: description }],
     ...Object.entries({
       'og:title': title, 'og:description': description, 'og:type': post ? 'article' : 'website',
-      'og:image': image, 'og:site_name': 'Musing',
+      'og:image': image, 'og:site_name': 'Ratures',
       ...(page || post ? { 'og:url': url } : {}),
     }).map(([property, content]) => ['meta', { property, content }]),
     ...Object.entries({

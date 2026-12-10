@@ -122,7 +122,7 @@ function ShareButtons({ post }) {
 
   function shareOnX() {
     const url = `${window.location.origin}/posts/${post.slug}`;
-    const text = `${post.title} — Musing`;
+    const text = `${post.title} — Ratures`;
     trackShare('share_x');
     window.open(
       `https://x.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`,

@@ -19,7 +19,7 @@ export default function About() {
             </p>
 
             <p>
-              I built <strong>Musing</strong> because I wanted a space that's entirely mine — no algorithm deciding which post you see next. Just a quiet place to think out loud and share what I find interesting.
+              I built <strong>Ratures</strong> because I wanted a space that's entirely mine — no algorithm deciding which post you see next. Just a quiet place to think out loud and share what I find interesting.
             </p>
 
             <h2>What you'll find here</h2>

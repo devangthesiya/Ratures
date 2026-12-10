@@ -4,7 +4,7 @@ export default function Footer() {
   return (
     <footer className="site-footer">
       <div className="container">
-        <p className="footer-text">&copy; 2026 <Link to="/">musing</Link> &mdash; all thoughts are my own</p>
+        <p className="footer-text">&copy; 2026 <Link to="/">ratures</Link> &mdash; all thoughts are my own</p>
         <div className="footer-links">
           <Link to="/posts">Posts</Link>
           <Link to="/about">About</Link>

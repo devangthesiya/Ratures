@@ -1,4 +1,4 @@
-# Musing usage guide
+# Ratures usage guide
 
 ## Where to make changes
 

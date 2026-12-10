@@ -46,7 +46,7 @@ const entries = [
     content: heDisappeared,
   },
   {
-    title: "Welcome to Musing",
+    title: "Welcome to Ratures",
     slug: "welcome-to-musing",
     publishedAt: "2026-02-21T01:10:00Z",
     description: "The very first post — why I built this space, what you can expect, and a little about how it all works under the hood.",

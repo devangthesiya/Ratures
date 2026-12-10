@@ -7,7 +7,7 @@ import { renderFeed, renderSitemap } from './publishing.mjs';
 export default defineConfig(({ isPreview }) => ({
   appType: isPreview ? 'mpa' : 'spa',
   plugins: [react(), {
-    name: 'musing-publication',
+    name: 'ratures-publication',
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const path = req.url.split('?')[0];
